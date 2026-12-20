@@ -406,7 +406,7 @@ export function pruneAnswer(answer: ModelAnswer, result: ValidationResult): Prun
     .map((claim, ci) => ({ claim, check: result.claims[ci] }))
     .filter(({ check }) => check?.keepable)
     .map(({ claim, check }) => ({
-      text: claim.text,
+      ...claim,
       citations: claim.citations.filter((_, ti) => check.citations[ti]?.valid),
     }));
   const summaryRemoved = result.summaryErrors.length > 0;

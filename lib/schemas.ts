@@ -63,8 +63,12 @@ export interface AnswerCitation {
   quote: string;
 }
 
+export type ClaimKind = "change" | "action";
+
 export interface AnswerClaim {
   text: string;
+  /** Only for circular summaries: what changed vs. what to do. */
+  kind?: ClaimKind;
   citations: AnswerCitation[];
 }
 

@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${geistMono.variable} min-h-dvh antialiased`}>
+    <html lang="en" className={`${inter.variable} ${geistMono.variable}`}>
+      <body className="min-h-dvh antialiased">
         <TooltipProvider>
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />

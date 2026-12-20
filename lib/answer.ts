@@ -13,6 +13,7 @@ import {
   NOT_FOUND_MESSAGE,
   type AnswerClaim,
   type AskEvent,
+  type ClaimKind,
   type CitedSource,
   type Confidence,
   type FinalAnswer,
@@ -146,6 +147,7 @@ export function buildFinalAnswer(
 
   const claims: AnswerClaim[] = pruned.claims.map((claim) => ({
     text: claim.text.trim(),
+    ...(claimKind(claim) ? { kind: claimKind(claim) } : {}),
     citations: claim.citations.map((cit) => {
       const src = byId.get(cit.chunk_id.trim().toUpperCase())!;
       let n = numbers.get(src.id);
@@ -178,6 +180,12 @@ export function buildFinalAnswer(
   };
 }
 
+/** Structured outputs may carry an extra `kind` per claim (circular summaries). */
+function claimKind(claim: ModelAnswer["claims"][number]): ClaimKind | undefined {
+  const k = (claim as { kind?: unknown }).kind;
+  return k === "change" || k === "action" ? k : undefined;
+}
+
 interface Attempt {
   object: ModelAnswer | null;
   validation: ValidationResult | null;
@@ -206,7 +214,13 @@ function pickBest(attempts: Attempt[]): Attempt | null {
 export async function answerWithValidation(
   input: { question: string; entityType: string | null; chunks: RetrievedChunk[] },
   generate: GenerateAnswer,
-  opts: { maxRepairs?: number; validate?: ValidateOptions; onEvent?: (e: AskEvent) => void } = {},
+  opts: {
+    maxRepairs?: number;
+    validate?: ValidateOptions;
+    onEvent?: (e: AskEvent) => void;
+    /** Override the prompts (e.g. circular summaries). Defaults to the Q&A prompts. */
+    prompt?: { system: string; user: string };
+  } = {},
 ): Promise<AnswerResult> {
   const maxRepairs = opts.maxRepairs ?? 2;
   const emit = opts.onEvent ?? (() => {});
@@ -230,7 +244,10 @@ export async function answerWithValidation(
   }
 
   const messages: ModelMessage[] = [
-    { role: "user", content: buildAnswerPrompt(input.question, sources, input.entityType) },
+    {
+      role: "user",
+      content: opts.prompt?.user ?? buildAnswerPrompt(input.question, sources, input.entityType),
+    },
   ];
   const attempts: Attempt[] = [];
   const logs: AttemptLog[] = [];
@@ -244,7 +261,7 @@ export async function answerWithValidation(
     let previous: ModelAnswer | string;
 
     try {
-      const res = await generate({ system: ANSWER_SYSTEM_PROMPT, messages });
+      const res = await generate({ system: opts.prompt?.system ?? ANSWER_SYSTEM_PROMPT, messages });
       usage.inputTokens += res.usage.inputTokens;
       usage.outputTokens += res.usage.outputTokens;
       object = res.object;
