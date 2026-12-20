@@ -221,3 +221,56 @@ describe("estimateTokens", () => {
     expect(estimateTokens("abcd".repeat(10))).toBe(10);
   });
 });
+
+describe("real IFSCA layouts", () => {
+  it("ignores wrapped cross-references that start with lowercase 'regulation N'", () => {
+    const chunks = chunksOf(
+      [
+        `CHAPTER I
+PRELIMINARY
+3. Registration Requirement
+(1) An applicant shall be eligible under
+regulation 5 of these regulations, provided it meets the criteria.
+(2) The Authority may grant registration.
+CHAPTER II
+PRUDENTIAL REQUIREMENTS
+4. Applicable prudential regulations
+(1) The prudential regulations shall be specified by the Authority.
+(2) A Finance Company shall maintain a minimum capital ratio.`,
+      ],
+      "regulation",
+    );
+    const refs = chunks.map((c) => c.clauseRef);
+    expect(refs).toContain("Regulation 3(1)");
+    expect(refs).toContain("Regulation 4(1)");
+    expect(refs).toContain("Regulation 4(2)");
+    expect(refs.some((r) => r?.startsWith("Regulation 5"))).toBe(false);
+    expect(chunks.find((c) => c.clauseRef === "Regulation 4(1)")?.headingPath).toContain(
+      "Regulation 4 — Applicable prudential regulations",
+    );
+  });
+
+  it("attaches a heading line that precedes 'N. (1) …' to that regulation", () => {
+    const chunks = chunksOf(
+      [
+        `CHAPTER I
+PRELIMINARY
+Short title and commencement
+1. (1) These regulations shall be called the Example Regulations, 2025.
+(2) These regulations shall come into force on publication.
+Definitions
+2. (1) In these regulations, unless the context otherwise requires, -
+(a) "Act" means the Act.`,
+      ],
+      "regulation",
+    );
+    expect(chunks.every((c) => c.clauseRef !== null)).toBe(true);
+    expect(chunks.map((c) => c.clauseRef)).toEqual(
+      expect.arrayContaining(["Regulation 1(1)", "Regulation 1(2)", "Regulation 2(1)"]),
+    );
+    expect(chunks.find((c) => c.clauseRef === "Regulation 1(1)")?.headingPath).toContain(
+      "Regulation 1 — Short title and commencement",
+    );
+    expect(chunks.some((c) => c.text.trim() === "Short title and commencement")).toBe(false);
+  });
+});

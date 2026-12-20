@@ -49,7 +49,9 @@ export function estimateTokens(text: string): number {
 const CHAPTER_RE = /^(CHAPTER|Chapter|PART|Part)\s+([IVXLC]+|\d{1,2}|[A-Z])\b[\s.:\-–—]*(.*)$/;
 const SCHEDULE_RE =
   /^((?:FIRST|SECOND|THIRD|FOURTH|FIFTH)?\s*(?:SCHEDULE|ANNEXURE|ANNEX|APPENDIX)(?:[\s-]+(?:[IVXLC]+|\d{1,2}|[A-Z]))?)\b[\s.:\-–—]*(.*)$/;
-const REGULATION_WORD_RE = /^Regulation\s+(\d{1,3}[A-Z]?)\b[.:]?\s*(.*)$/i;
+const REGULATION_WORD_RE = /^(?:Regulation|REGULATION)\s+(\d{1,3}[A-Z]?)\b[.:]?\s*(.*)$/;
+/** After "Regulation N", a heading has nothing or a capitalised title / "(1)" / dash. */
+const REGULATION_WORD_REST_RE = /^(?:$|[A-Z(“"—–-])/;
 const SECTION_RE = /^(\d{1,3}[A-Z]?)\.\s+(.+)$/;
 const DECIMAL_RE = /^(\d{1,2}(?:\.\d{1,2}){1,2})\.?\s+(.+)$/;
 const SUB_RE = /^\((\d{1,3}[A-Z]?)\)\s*(.*)$/;
@@ -227,7 +229,18 @@ function parseSegments(lines: PageLine[], docType: DocType): Segment[] {
     }
 
     // 3. Sections: "Regulation 5", "5. Heading.—", "3.1 text"
-    const rw = REGULATION_WORD_RE.exec(line);
+    // 3a. A title on its own line followed by "N. (1) …": fold it into "N. Title.— (1) …".
+    const nextLine = queue[0]?.text;
+    if (nextLine && isTitleLine(line)) {
+      const nm = /^(\d{1,3}[A-Z]?)\.\s*(\(.*)$/.exec(nextLine);
+      if (nm && acceptSection(nm[1], st.lastSectionNum, false)) {
+        queue[0] = { ...queue[0], text: `${nm[1]}. ${line}.— ${nm[2]}` };
+        continue;
+      }
+    }
+
+    const rwRaw = REGULATION_WORD_RE.exec(line);
+    const rw = rwRaw && REGULATION_WORD_REST_RE.test(rwRaw[2]) ? rwRaw : null;
     const sec = rw ? null : SECTION_RE.exec(line);
     const dec = rw || sec ? null : DECIMAL_RE.exec(line);
     const sm = rw ?? sec ?? dec;
@@ -290,6 +303,17 @@ function parseSegments(lines: PageLine[], docType: DocType): Segment[] {
   }
 
   return segments.filter((s) => s.lines.length > 0);
+}
+
+/** A short heading line such as "Short title and commencement" (no sentence punctuation). */
+function isTitleLine(text: string): boolean {
+  return (
+    text.length <= 80 &&
+    text.split(/\s+/).length <= 10 &&
+    /^[A-Z]/.test(text) &&
+    !/[.;,:]$/.test(text) &&
+    !isMarker(text)
+  );
 }
 
 function isMarker(text: string): boolean {

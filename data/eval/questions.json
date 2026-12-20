@@ -19,11 +19,11 @@
       "notes": "Fill in the clause once you've checked it in the PDF."
     },
     {
-      "id": "circular-applicability",
-      "question": "Which entities does the latest circular apply to, and from when?",
+      "id": "cert-in-deadline",
+      "question": "By when must regulated entities put in place a mechanism to act on CERT-In advisories and vulnerability notes?",
       "entity_type": null,
-      "expected_document": "ifsca-circular-example",
-      "expected_clause_ref": null,
+      "expected_document": "circular-cert-in-advisories-2026-11-25",
+      "expected_clause_ref": "Para 9",
       "answerable": true
     },
     {

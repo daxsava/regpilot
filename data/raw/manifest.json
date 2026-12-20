@@ -1,19 +1,54 @@
 {
-  "_readme": "One entry per PDF in data/raw/. 'file' must match the PDF filename exactly. doc_type: regulation | circular | master_circular | faq | other. issue_date: YYYY-MM-DD. source_url: the official IFSCA page or PDF link (used for 'open original' links). 'slug' is optional; defaults to the filename without extension. Replace the two examples below with your real documents.",
+  "_readme": "One entry per PDF in data/raw/. 'file' must match the PDF filename exactly. doc_type: regulation | circular | master_circular | faq | other. issue_date: YYYY-MM-DD (date published on ifsca.gov.in). source_url: the official IFSCA link (used for 'open original' links). 'slug' is optional; defaults to the filename without extension.",
   "documents": [
     {
       "file": "ifsca-fund-management-regulations-2025.pdf",
-      "title": "IFSCA (Fund Management) Regulations, 2025",
+      "title": "IFSCA (Fund Management) Regulations, 2025 (as amended up to 10 September 2026)",
       "doc_type": "regulation",
-      "issue_date": "2025-02-19",
-      "source_url": "https://ifsca.gov.in/REPLACE-WITH-OFFICIAL-URL"
+      "issue_date": "2026-09-14",
+      "source_url": "https://ifsca.gov.in/CommonDirect/GetFileView?TitleName=Legal&id=b64bc220b28b988fb41d045999a2a508&fileName=IFSCA__Fund_Management__Regulations__2025__as_amended_up_to_September_10__2026_20260914_0701.pdf"
     },
     {
-      "file": "ifsca-circular-example.pdf",
-      "title": "Circular: <subject as printed on the circular>",
+      "file": "ifsca-cmi-regulations-2025.pdf",
+      "title": "IFSCA (Capital Market Intermediaries) Regulations, 2025 (as amended up to 5 September 2026)",
+      "doc_type": "regulation",
+      "issue_date": "2026-09-16",
+      "source_url": "https://ifsca.gov.in/CommonDirect/GetFileView?TitleName=Legal&id=b64bc220b28b988fb41d045999a553a8&fileName=IFSCA__Capital_Market_Intermediaries__Regulations__2025_as_amended_up_to_05_September_2026_20260916_0112.pdf"
+    },
+    {
+      "file": "ifsca-finance-company-regulations.pdf",
+      "title": "IFSCA (Finance Company) Regulations (as amended up to 7 May 2026)",
+      "doc_type": "regulation",
+      "issue_date": "2026-07-09",
+      "source_url": "https://ifsca.gov.in/CommonDirect/GetFileView?TitleName=Legal&id=29709e474fe6b066fc0cb19f7d455d1b&fileName=Vetted_FC_consolidated_final_regulations_2026_after_acc_cge_8_7_2026_20260709_0450.pdf"
+    },
+    {
+      "file": "ifsca-insurance-business-regulations-2021.pdf",
+      "title": "IFSCA (Registration of Insurance Business) Regulations, 2021 (consolidated)",
+      "doc_type": "regulation",
+      "issue_date": "2026-07-10",
+      "source_url": "https://ifsca.gov.in/CommonDirect/GetFileView?TitleName=Legal&id=29709e474fe6b066fc0cb19f7d51a903&fileName=2026_06_12_Consolidated_IIO_Regulations_20260710_0639.pdf"
+    },
+    {
+      "file": "circular-odi-cmi-clarification-2026-12-11.pdf",
+      "title": "Clarification regarding approval requirement on Overseas Direct Investment made in Capital Market Intermediaries",
       "doc_type": "circular",
-      "issue_date": "2025-06-01",
-      "source_url": "https://ifsca.gov.in/REPLACE-WITH-OFFICIAL-URL"
+      "issue_date": "2026-12-11",
+      "source_url": "https://ifsca.gov.in/CommonDirect/GetFileView?TitleName=Legal&id=fc2cfb582037f82d92801abc7778f04d&fileName=Circular_Clarification_regarding_approval_requirement_on_Overseas_Direct_Investment_made_in_Capital_Market_Intermediaries__20261211_0629.pdf"
+    },
+    {
+      "file": "circular-cert-in-advisories-2026-11-25.pdf",
+      "title": "Adherence to advisories and vulnerability notes issued by CERT-In",
+      "doc_type": "circular",
+      "issue_date": "2026-11-25",
+      "source_url": "https://ifsca.gov.in/CommonDirect/GetFileView?TitleName=Legal&id=fc2cfb582037f82d92801abc770f5f9e&fileName=Adherence_to_advisories_and_vulnerability_notes_issued_by_the_Indian_Computer_Emergency_Response_Team__CERT_In__20261125_0641.pdf"
+    },
+    {
+      "file": "circular-cyber-security-certification-2026-10-27.pdf",
+      "title": "Certification on Cyber Security and Cyber Resilience for Designated Officers and other specified employees of Regulated Entities in the IFSCs",
+      "doc_type": "circular",
+      "issue_date": "2026-10-27",
+      "source_url": "https://ifsca.gov.in/CommonDirect/GetFileView?TitleName=Legal&id=850da50e42b9c192894a42a7d2a1cd1d&fileName=Circular_DCS_Mandating_IFSCA_NISM_Cyber_Security_Certification_F_20261027_0536.pdf"
     }
   ]
 }

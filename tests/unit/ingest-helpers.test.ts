@@ -20,9 +20,9 @@ const chunk = (text: string) => ({
 });
 
 describe("manifest", () => {
-  it("accepts the committed template", () => {
+  it("accepts the committed manifest", () => {
     const entries = parseManifest(manifestTemplate);
-    expect(entries).toHaveLength(2);
+    expect(entries.length).toBeGreaterThan(0);
     expect(entries[0].slug).toBe("ifsca-fund-management-regulations-2025");
   });
 
