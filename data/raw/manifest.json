@@ -1,0 +1,19 @@
+{
+  "_readme": "One entry per PDF in data/raw/. 'file' must match the PDF filename exactly. doc_type: regulation | circular | master_circular | faq | other. issue_date: YYYY-MM-DD. source_url: the official IFSCA page or PDF link (used for 'open original' links). 'slug' is optional; defaults to the filename without extension. Replace the two examples below with your real documents.",
+  "documents": [
+    {
+      "file": "ifsca-fund-management-regulations-2025.pdf",
+      "title": "IFSCA (Fund Management) Regulations, 2025",
+      "doc_type": "regulation",
+      "issue_date": "2025-02-19",
+      "source_url": "https://ifsca.gov.in/REPLACE-WITH-OFFICIAL-URL"
+    },
+    {
+      "file": "ifsca-circular-example.pdf",
+      "title": "Circular: <subject as printed on the circular>",
+      "doc_type": "circular",
+      "issue_date": "2025-06-01",
+      "source_url": "https://ifsca.gov.in/REPLACE-WITH-OFFICIAL-URL"
+    }
+  ]
+}

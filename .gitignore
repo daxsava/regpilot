@@ -48,3 +48,4 @@ next-env.d.ts
 
 # source PDFs (large, re-downloadable from IFSCA; see data/raw/manifest.json)
 data/raw/*.pdf
+data/processed/

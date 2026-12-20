@@ -56,7 +56,6 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^5",
-    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
   },
   "engines": {
