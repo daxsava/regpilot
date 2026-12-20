@@ -1,0 +1,48 @@
+{
+  "_readme": "Evaluation questions for `pnpm eval`. Expand to 30+. Fields: id (unique), question, entity_type (an id from lib/entities.ts or null), expected_document (the document slug from data/raw/manifest.json, or null), expected_clause_ref (e.g. 'Regulation 5(2)' or 'Para 3.1', or null), answerable (false = the loaded documents don't answer it and RegPilot should decline). The examples below point at the template manifest entries: replace them with questions about your real documents, checking each expected clause against the PDF.",
+  "questions": [
+    {
+      "id": "fme-net-worth",
+      "question": "What minimum net worth must a Fund Management Entity maintain?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 5",
+      "answerable": true
+    },
+    {
+      "id": "fme-principal-officer",
+      "question": "Does a Fund Management Entity need a principal officer based in the IFSC?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": null,
+      "answerable": true,
+      "notes": "Fill in the clause once you've checked it in the PDF."
+    },
+    {
+      "id": "circular-applicability",
+      "question": "Which entities does the latest circular apply to, and from when?",
+      "entity_type": null,
+      "expected_document": "ifsca-circular-example",
+      "expected_clause_ref": null,
+      "answerable": true
+    },
+    {
+      "id": "oos-tax-rate",
+      "question": "What is the corporate income tax rate for units in GIFT City?",
+      "entity_type": null,
+      "expected_document": null,
+      "expected_clause_ref": null,
+      "answerable": false,
+      "notes": "Tax law isn't in IFSCA regulations; the system should decline."
+    },
+    {
+      "id": "oos-sebi-mutual-fund",
+      "question": "What are SEBI's expense ratio limits for domestic mutual funds in India?",
+      "entity_type": "fund_management_entity",
+      "expected_document": null,
+      "expected_clause_ref": null,
+      "answerable": false,
+      "notes": "Outside IFSCA's remit; tests that the model doesn't answer from general knowledge."
+    }
+  ]
+}
