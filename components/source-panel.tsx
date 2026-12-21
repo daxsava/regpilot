@@ -55,13 +55,17 @@ export function SourcePanel({
           <>
             <SheetHeader>
               <div className="flex flex-wrap items-center gap-2">
-                {source.number ? <Badge>Source {source.number}</Badge> : null}
+                {source.number ? (
+                  <Badge className="bg-navy text-gold">Source {source.number}</Badge>
+                ) : null}
                 <Badge variant="outline">{docTypeLabel(source.document.docType)}</Badge>
                 <span className="text-xs text-muted-foreground">
                   Issued {formatDate(source.document.issueDate)}
                 </span>
               </div>
-              <SheetTitle className="text-base leading-snug">{source.document.title}</SheetTitle>
+              <SheetTitle className="font-serif text-lg leading-snug text-navy">
+                {source.document.title}
+              </SheetTitle>
               <SheetDescription>
                 <span className="font-medium text-foreground">
                   {source.clauseRef ?? "Unnumbered passage"}
@@ -78,10 +82,13 @@ export function SourcePanel({
               <p className="mb-2 flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 <FileText className="size-3.5" aria-hidden /> Source text
               </p>
-              <div className="rounded-lg border bg-muted/40 p-4 text-sm leading-relaxed whitespace-pre-line">
+              <div className="rounded-xl border bg-muted/40 p-4 font-serif text-[15px] leading-relaxed whitespace-pre-line">
                 {segments.map((s, i) =>
                   s.highlight ? (
-                    <mark key={i} className="rounded-sm bg-amber-200/80 px-0.5 text-foreground">
+                    <mark
+                      key={i}
+                      className="rounded-sm bg-gold/35 px-0.5 text-foreground ring-1 ring-gold/40"
+                    >
                       {s.text}
                     </mark>
                   ) : (

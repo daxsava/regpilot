@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Download, ExternalLink, ListChecks, Search } from "lucide-react";
+import { ChevronDown, Download, ExternalLink, ListChecks, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,10 +39,12 @@ export function ObligationsView({
   entity,
   items,
   error,
+  counts,
 }: {
   entity: EntityTypeId | null;
   items: ObligationItem[];
   error: string | null;
+  counts?: Record<string, number>;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -108,10 +110,16 @@ export function ObligationsView({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-3 rounded-xl border bg-card p-4 shadow-xs">
-        <EntityPicker value={entity} onChange={choose} allowAll={false} id="obligations-entity" />
+      <div className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
+        <EntityPicker
+          value={entity}
+          onChange={choose}
+          allowAll={false}
+          counts={counts}
+          id="obligations-entity"
+        />
         {entity && !error ? (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search
                 className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -123,10 +131,15 @@ export function ObligationsView({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search obligations (e.g. reporting, KYC, net worth)"
                 aria-label="Search obligations"
-                className="pl-8"
+                className="h-10 rounded-xl pl-8"
               />
             </div>
-            <Button variant="outline" onClick={exportCsv} disabled={!filtered.length}>
+            <Button
+              variant="outline"
+              className="h-10 rounded-xl"
+              onClick={exportCsv}
+              disabled={!filtered.length}
+            >
               <Download aria-hidden /> Export CSV
             </Button>
           </div>
@@ -138,43 +151,68 @@ export function ObligationsView({
           {error}
         </p>
       ) : !entity ? (
-        <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Choose your entity type to see the obligations that apply to it.
-        </p>
+        <div className="rounded-2xl border border-dashed bg-card/50 px-6 py-12 text-center">
+          <ListChecks className="mx-auto mb-3 size-8 text-gold" aria-hidden />
+          <p className="font-serif text-lg font-semibold text-navy">Pick your entity type</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+            RegPilot lists every obligation that applies to it, grouped by regulation, with a link
+            to the exact clause. Export it to CSV for your compliance checklist.
+          </p>
+        </div>
       ) : !items.length ? (
         <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
           No obligations tagged for {entityLabel(entity)} in the loaded documents yet.
         </p>
       ) : (
         <>
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground" aria-live="polite">
-            <ListChecks className="size-4" aria-hidden />
-            {filtered.length} of {items.length} obligations in {groups.length}{" "}
-            {groups.length === 1 ? "document" : "documents"}
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+            <ListChecks className="size-4 text-gold-foreground" aria-hidden />
+            <span>
+              <span className="font-semibold text-foreground tabular-nums">{filtered.length}</span>
+              {filtered.length !== items.length ? ` of ${items.length}` : ""} obligations for{" "}
+              <span className="font-medium text-foreground">{entityLabel(entity)}</span> across{" "}
+              {groups.length} {groups.length === 1 ? "document" : "documents"}
+            </span>
           </p>
           {groups.map(({ doc, items: list }) => {
             const href = sourceHref(doc.sourceUrl);
             return (
-              <section key={doc.id} className="rounded-xl border bg-card shadow-xs">
-                <header className="flex flex-wrap items-start justify-between gap-2 border-b px-4 py-3">
-                  <div>
-                    <h2 className="font-medium">{doc.title}</h2>
-                    <p className="text-xs text-muted-foreground">
-                      {docTypeLabel(doc.docType)} · Issued {formatDate(doc.issueDate)} ·{" "}
-                      {list.length} {list.length === 1 ? "obligation" : "obligations"}
-                    </p>
+              <details
+                key={doc.id}
+                open
+                className="group/doc overflow-hidden rounded-2xl border bg-card shadow-xs"
+              >
+                <summary className="flex cursor-pointer list-none flex-wrap items-start justify-between gap-2 border-b bg-muted/30 px-4 py-3.5 select-none [&::-webkit-details-marker]:hidden">
+                  <div className="flex items-start gap-3">
+                    <ChevronDown
+                      className="mt-1 size-4 shrink-0 -rotate-90 text-muted-foreground transition-transform group-open/doc:rotate-0"
+                      aria-hidden
+                    />
+                    <div>
+                      <h2 className="font-serif text-base leading-snug font-semibold text-navy">
+                        {doc.title}
+                      </h2>
+                      <p className="text-xs text-muted-foreground">
+                        {docTypeLabel(doc.docType)} · Issued {formatDate(doc.issueDate)}
+                      </p>
+                    </div>
                   </div>
-                  {href ? (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                    >
-                      Original <ExternalLink className="size-3" aria-hidden />
-                    </a>
-                  ) : null}
-                </header>
+                  <span className="flex items-center gap-3">
+                    <span className="rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-gold tabular-nums">
+                      {list.length}
+                    </span>
+                    {href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                      >
+                        Original <ExternalLink className="size-3" aria-hidden />
+                      </a>
+                    ) : null}
+                  </span>
+                </summary>
                 <ul className="divide-y">
                   {list.map((o) => (
                     <li key={o.chunkId}>
@@ -184,10 +222,10 @@ export function ObligationsView({
                           setSelected(o);
                           setOpen(true);
                         }}
-                        className="w-full space-y-1 px-4 py-3 text-left hover:bg-accent/60"
+                        className="group w-full space-y-1.5 px-4 py-3.5 text-left transition-colors hover:bg-accent/50"
                       >
                         <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-primary">
+                          <span className="rounded-md border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-xs font-semibold text-primary">
                             {o.clauseRef ?? "Unnumbered passage"}
                           </span>
                           <span className="text-xs text-muted-foreground">
@@ -195,12 +233,14 @@ export function ObligationsView({
                           </span>
                           {o.appliesToAll ? <Badge variant="secondary">All entities</Badge> : null}
                         </span>
-                        <span className="line-clamp-3 block text-sm leading-relaxed">{o.text}</span>
+                        <span className="line-clamp-3 block text-sm leading-relaxed text-foreground/90">
+                          {o.text}
+                        </span>
                       </button>
                     </li>
                   ))}
                 </ul>
-              </section>
+              </details>
             );
           })}
           {!filtered.length ? (

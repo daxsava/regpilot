@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRightLeft, ClipboardCheck, Loader2, TriangleAlert, Users } from "lucide-react";
+import {
+  ArrowRightLeft,
+  BadgeCheck,
+  ClipboardCheck,
+  Loader2,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfidenceBadge } from "@/components/confidence-badge";
@@ -44,16 +51,23 @@ export function SummaryCard({ documentId, autoLoad }: { documentId: string; auto
 
   if (state.kind === "idle") {
     return (
-      <Button variant="outline" size="sm" onClick={load}>
+      <Button variant="outline" size="sm" className="rounded-xl" onClick={load}>
         Summarise what changed
       </Button>
     );
   }
   if (state.kind === "loading") {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
-        <Loader2 className="size-4 animate-spin" aria-hidden /> Summarising and checking citations…
-      </p>
+      <div className="space-y-3" aria-live="polite">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin text-primary" aria-hidden /> Summarising and
+          checking every citation…
+        </p>
+        <div className="grid gap-3 md:grid-cols-2" aria-hidden>
+          <div className="h-24 animate-pulse rounded-xl bg-muted" />
+          <div className="h-24 animate-pulse rounded-xl bg-muted" />
+        </div>
+      </div>
     );
   }
   if (state.kind === "error") {
@@ -79,24 +93,27 @@ export function SummaryCard({ documentId, autoLoad }: { documentId: string; auto
   };
 
   const claimList = (claims: AnswerClaim[]) => (
-    <ul className="space-y-1.5">
+    <ul className="space-y-2">
       {claims.map((c, i) => (
-        <li key={i} className="text-sm leading-relaxed">
-          {c.text}
-          {groupCitations(c.citations).map((ct) => {
-            const s = byNumber.get(ct.sourceNumber);
-            return s ? (
-              <button
-                key={ct.sourceNumber}
-                type="button"
-                onClick={() => cite(s, ct.quotes)}
-                aria-label={`Source ${ct.sourceNumber}: ${s.clauseRef ?? "passage"}`}
-                className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-primary/30 bg-primary/5 px-1 align-middle text-[11px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
-              >
-                {ct.sourceNumber}
-              </button>
-            ) : null;
-          })}
+        <li key={i} className="flex gap-2 text-sm leading-relaxed">
+          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
+          <span>
+            {c.text}
+            {groupCitations(c.citations).map((ct) => {
+              const s = byNumber.get(ct.sourceNumber);
+              return s ? (
+                <button
+                  key={ct.sourceNumber}
+                  type="button"
+                  onClick={() => cite(s, ct.quotes)}
+                  aria-label={`Source ${ct.sourceNumber}: ${s.clauseRef ?? "passage"}`}
+                  className="mx-0.5 inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-md border border-primary/25 bg-primary/5 px-1 align-middle text-[11px] font-semibold text-primary transition-colors hover:border-gold hover:bg-gold hover:text-navy"
+                >
+                  {ct.sourceNumber}
+                </button>
+              ) : null;
+            })}
+          </span>
         </li>
       ))}
     </ul>
@@ -110,23 +127,27 @@ export function SummaryCard({ documentId, autoLoad }: { documentId: string; auto
         </p>
       ) : (
         <>
-          {answer.summary ? <p className="text-sm leading-relaxed">{answer.summary}</p> : null}
-          {changes.length ? (
-            <div>
-              <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                <ArrowRightLeft className="size-3.5" aria-hidden /> What changed
-              </h3>
-              {claimList(changes)}
-            </div>
+          {answer.summary ? (
+            <p className="font-serif text-[17px] leading-relaxed text-navy">{answer.summary}</p>
           ) : null}
-          {actions.length ? (
-            <div>
-              <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                <ClipboardCheck className="size-3.5" aria-hidden /> Actions to take
-              </h3>
-              {claimList(actions)}
-            </div>
-          ) : null}
+          <div className="grid gap-4 md:grid-cols-2">
+            {changes.length ? (
+              <div className="rounded-xl border bg-muted/30 p-4">
+                <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  <ArrowRightLeft className="size-3.5" aria-hidden /> What changed
+                </h3>
+                {claimList(changes)}
+              </div>
+            ) : null}
+            {actions.length ? (
+              <div className="rounded-xl border border-gold/30 bg-gold/[0.06] p-4">
+                <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  <ClipboardCheck className="size-3.5" aria-hidden /> Actions to take
+                </h3>
+                {claimList(actions)}
+              </div>
+            ) : null}
+          </div>
         </>
       )}
 
@@ -146,7 +167,13 @@ export function SummaryCard({ documentId, autoLoad }: { documentId: string; auto
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 border-t pt-3 text-xs text-muted-foreground">
+        {answer.status === "answered" ? (
+          <span className="inline-flex items-center gap-1 font-medium text-verified">
+            <BadgeCheck className="size-3.5" aria-hidden />
+            {answer.claims.length} points verified against the circular
+          </span>
+        ) : null}
         {answer.status === "answered" ? <ConfidenceBadge confidence={answer.confidence} /> : null}
         {answer.removedCount ? (
           <span className="text-amber-800">

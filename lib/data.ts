@@ -1,5 +1,5 @@
 import "server-only";
-import { isEntityTypeId } from "./entities";
+import { ENTITY_TYPES, isEntityTypeId } from "./entities";
 import type { EvalRunRow } from "./eval-types";
 import type { SourceDocument } from "./schemas";
 import { supabaseAdmin, supabasePublic } from "./supabase";
@@ -125,5 +125,55 @@ export function latestEvalRun(): Promise<DataResult<EvalRunRow | null>> {
       .maybeSingle();
     if (error) throw new Error(error.message);
     return (data as EvalRunRow | null) ?? null;
+  });
+}
+
+export interface CorpusStats {
+  documents: number;
+  clauses: number;
+  obligations: number;
+}
+
+/** Headline numbers for the home page: what RegPilot has actually indexed. */
+export function corpusStats(): Promise<DataResult<CorpusStats>> {
+  return safe(async () => {
+    const db = supabasePublic();
+    const count = async (table: "documents" | "chunks", obligationsOnly = false) => {
+      let q = db.from(table).select("id", { count: "exact", head: true });
+      if (obligationsOnly) q = q.eq("is_obligation", true);
+      const { count: n, error } = await q;
+      if (error) throw new Error(error.message);
+      return n ?? 0;
+    };
+    const [documents, clauses, obligations] = await Promise.all([
+      count("documents"),
+      count("chunks"),
+      count("chunks", true),
+    ]);
+    return { documents, clauses, obligations };
+  });
+}
+
+/** Number of obligation clauses that apply to each entity type ("all" counts for every type). */
+export function obligationCounts(): Promise<DataResult<Record<string, number>>> {
+  return safe(async () => {
+    const db = supabasePublic();
+    const tags: string[][] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db
+        .from("chunks")
+        .select("entity_types")
+        .eq("is_obligation", true)
+        .range(from, from + 999);
+      if (error) throw new Error(error.message);
+      tags.push(...(data ?? []).map((r) => (r.entity_types as string[]) ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    // Matches listObligations(): a clause counts for an entity if tagged for it or for "all".
+    const out: Record<string, number> = {};
+    for (const e of ENTITY_TYPES) {
+      out[e.id] = tags.filter((t) => t.includes(e.id) || t.includes("all")).length;
+    }
+    return out;
   });
 }

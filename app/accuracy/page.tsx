@@ -40,46 +40,56 @@ function Metric({
   hint: string;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-4 shadow-xs">
-      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <Icon className="size-3.5" /> {label}
+    <div className="rounded-2xl border bg-card p-5 shadow-xs">
+      <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <span className="flex size-6 items-center justify-center rounded-md bg-navy text-gold">
+          <Icon className="size-3.5" />
+        </span>
+        {label}
       </p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-3 font-serif text-3xl font-semibold text-navy tabular-nums">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
   );
 }
 
 function BeforeAfter({ m }: { m: EvalMetrics }) {
-  const rows = [
+  const bars = [
     {
-      label: "Answers with all citations valid",
-      before: m.citationValidityBeforeRepair,
-      after: m.citationValidityAfterRepair,
-      shown: m.citationValidityShown,
+      label: "First draft from the model",
+      value: m.citationValidityBeforeRepair,
+      tone: "bg-muted-foreground/40",
+    },
+    {
+      label: "After the repair loop",
+      value: m.citationValidityAfterRepair,
+      tone: "bg-primary",
+    },
+    {
+      label: "Shown to users (unverified statements removed)",
+      value: m.citationValidityShown,
+      tone: "bg-verified",
     },
   ];
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Metric</TableHead>
-          <TableHead className="text-right">First draft</TableHead>
-          <TableHead className="text-right">After repair loop</TableHead>
-          <TableHead className="text-right">Shown to user (after removing unverified)</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((r) => (
-          <TableRow key={r.label}>
-            <TableCell className="font-medium">{r.label}</TableCell>
-            <TableCell className="text-right tabular-nums">{pct(r.before)}</TableCell>
-            <TableCell className="text-right font-semibold tabular-nums">{pct(r.after)}</TableCell>
-            <TableCell className="text-right tabular-nums">{pct(r.shown)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <div className="space-y-4">
+      {bars.map((b) => (
+        <div key={b.label} className="space-y-1.5">
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="text-muted-foreground">{b.label}</span>
+            <span className="font-serif text-xl font-semibold text-navy tabular-nums">
+              {pct(b.value)}
+            </span>
+          </div>
+          <div className="h-3 overflow-hidden rounded-full bg-muted">
+            <div
+              className={cn("h-full rounded-full transition-all", b.tone)}
+              style={{ width: `${Math.round((b.value ?? 0) * 100)}%` }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -89,6 +99,7 @@ export default async function AccuracyPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Evaluation"
         title="Measured accuracy"
         description="Results of the latest evaluation run: every test question goes through the same pipeline as the Ask page."
       />
@@ -137,15 +148,34 @@ function AccuracyReport({ run }: { run: EvalRunRow }) {
         ) : null}
       </p>
 
-      <section className="space-y-2">
-        <h2 className="font-medium">Citation validity: before and after repair</h2>
-        <div className="rounded-xl border bg-card shadow-xs">
+      <section className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="flex flex-col justify-between rounded-2xl bg-navy p-6 text-white shadow-sm">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.12em] text-gold uppercase">
+              Answers shown to users
+            </p>
+            <p className="mt-3 font-serif text-6xl font-semibold text-gold tabular-nums">
+              {pct(m.citationValidityShown)}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-white/75">
+              had every citation verified against the clause text, across {m.questionCount} test
+              questions.
+            </p>
+          </div>
+          <p className="mt-6 text-xs leading-relaxed text-white/60">
+            “Verified” means each quote was found in the cited clause and every clause number
+            mentioned is in a cited source. The check is done by code, not by the model.
+          </p>
+        </div>
+        <div className="rounded-2xl border bg-card p-6 shadow-xs">
+          <h2 className="font-serif text-lg font-semibold text-navy">
+            What the validate → repair loop adds
+          </h2>
+          <p className="mt-1 mb-5 text-sm text-muted-foreground">
+            Share of answers with all citations valid at each stage of the pipeline.
+          </p>
           <BeforeAfter m={m} />
         </div>
-        <p className="text-xs text-muted-foreground">
-          “Valid” means every citation&apos;s quote was found in the cited clause and every clause
-          number mentioned is in a cited source, checked by code, not by the model.
-        </p>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -188,8 +218,8 @@ function AccuracyReport({ run }: { run: EvalRunRow }) {
       </section>
 
       <section className="space-y-2">
-        <h2 className="font-medium">Per question</h2>
-        <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
+        <h2 className="font-serif text-lg font-semibold text-navy">Per question</h2>
+        <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
           <Table>
             <TableHeader>
               <TableRow>

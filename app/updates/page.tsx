@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { docTypeLabel } from "@/lib/doc-types";
 import { SummaryCard } from "@/components/updates/summary-card";
 import { listDocuments } from "@/lib/data";
-import { formatDate, sourceHref } from "@/lib/source-link";
+import { sourceHref } from "@/lib/source-link";
 import { SUMMARY_DOC_TYPES } from "@/lib/summaries";
 
 export const dynamic = "force-dynamic";
@@ -26,8 +26,9 @@ export default async function UpdatesPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Regulatory change feed"
         title="What changed"
-        description="Loaded IFSCA documents, newest first. For recent circulars, RegPilot summarises what changed, who is affected and what to do — with every point checked against the circular's text."
+        description="IFSCA documents, newest first. For each circular, RegPilot summarises what changed, who is affected and what to do, with every point checked against the circular's own text."
       />
       {!res.ok ? (
         <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
@@ -38,44 +39,68 @@ export default async function UpdatesPage() {
           No documents loaded yet. Run <code>pnpm ingest</code>.
         </p>
       ) : (
-        <ol className="relative space-y-4 border-l pl-5">
-          {res.data.map((d) => {
+        <ol className="space-y-5">
+          {res.data.map((d, i) => {
             const href = sourceHref(d.sourceUrl);
+            const date = d.issueDate ? new Date(d.issueDate) : null;
             return (
-              <li key={d.id} className="relative">
-                <span
-                  className="absolute top-2 -left-[25px] size-2.5 rounded-full border-2 border-background bg-primary"
-                  aria-hidden
-                />
-                <article className="rounded-xl border bg-card p-4 shadow-xs">
-                  <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs text-muted-foreground">
-                        <time dateTime={d.issueDate ?? undefined}>{formatDate(d.issueDate)}</time>
-                      </p>
-                      <h2 className="leading-snug font-medium">{d.title}</h2>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline">{docTypeLabel(d.docType)}</Badge>
-                      {href ? (
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                        >
-                          Original <ExternalLink className="size-3" aria-hidden />
-                        </a>
-                      ) : null}
-                    </div>
-                  </header>
-                  {summarisable(d.docType) ? (
-                    <SummaryCard documentId={d.id} autoLoad={recentCircularIds.includes(d.id)} />
+              <li
+                key={d.id}
+                className="fade-up grid gap-3 sm:grid-cols-[96px_minmax(0,1fr)] sm:gap-5"
+                style={{ animationDelay: `${i * 50}ms` }}
+              >
+                <div className="flex items-baseline gap-2 sm:block sm:pt-4 sm:text-right">
+                  {date ? (
+                    <time dateTime={d.issueDate ?? undefined} className="block leading-tight">
+                      <span className="font-serif text-2xl font-semibold text-navy tabular-nums">
+                        {date.toLocaleDateString("en-GB", { day: "2-digit" })}
+                      </span>{" "}
+                      <span className="text-sm font-medium text-muted-foreground sm:block">
+                        {date.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}
+                      </span>
+                    </time>
                   ) : (
-                    <p className="text-xs text-muted-foreground">
-                      {d.pageCount} pages · ask questions about it on the Ask page.
-                    </p>
+                    <span className="text-sm text-muted-foreground">Undated</span>
                   )}
+                </div>
+                <article className="overflow-hidden rounded-2xl border bg-card shadow-xs">
+                  <header className="flex flex-wrap items-start justify-between gap-3 border-b bg-muted/30 px-5 py-4">
+                    <div className="max-w-2xl">
+                      <Badge
+                        variant="outline"
+                        className={
+                          summarisable(d.docType)
+                            ? "mb-1.5 border-gold/50 bg-gold/10 text-gold-foreground"
+                            : "mb-1.5"
+                        }
+                      >
+                        {docTypeLabel(d.docType)}
+                      </Badge>
+                      <h2 className="font-serif text-lg leading-snug font-semibold text-navy">
+                        {d.title}
+                      </h2>
+                    </div>
+                    {href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs font-medium text-primary hover:bg-accent"
+                      >
+                        Original <ExternalLink className="size-3" aria-hidden />
+                      </a>
+                    ) : null}
+                  </header>
+                  <div className="px-5 py-4">
+                    {summarisable(d.docType) ? (
+                      <SummaryCard documentId={d.id} autoLoad={recentCircularIds.includes(d.id)} />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        {d.pageCount} pages, fully indexed. Ask questions about it on the Ask page
+                        or browse its obligations.
+                      </p>
+                    )}
+                  </div>
                 </article>
               </li>
             );

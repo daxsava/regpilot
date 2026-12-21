@@ -81,24 +81,24 @@ and writes `data/eval/results/latest.md`.
 
 <!-- EVAL:START — paste data/eval/results/latest.md here after `pnpm eval` -->
 
-Evaluation on 5 questions (3 answerable, 2 unanswerable), 2026-12-21, gpt-5.4 + gpt-5.4-mini.
+Evaluation on 42 questions (36 answerable, 6 unanswerable), 2026-12-21, gpt-5.4 + gpt-5.4-mini.
 
 | Metric                           | First draft | After repair loop | Shown to user |
 | -------------------------------- | ----------- | ----------------- | ------------- |
-| Answers with all citations valid | 80%         | 100%              | 100%          |
+| Answers with all citations valid | 95%         | 100%              | 100%          |
 
 | Metric                                             | Value           |
 | -------------------------------------------------- | --------------- |
-| Retrieval hit rate (expected clause in top 8)      | 100%            |
-| Correct refusals (unanswerable questions declined) | 100%            |
-| Answer rate (answerable questions answered)        | 100%            |
-| Average repair attempts                            | 0.20            |
+| Retrieval hit rate (expected clause in top 8)      | 86%             |
+| Correct refusals (unanswerable questions declined) | 83%             |
+| Answer rate (answerable questions answered)        | 97%             |
+| Average repair attempts                            | 0.05            |
 | Average unverified statements removed              | 0.00            |
-| Average / p95 latency                              | 42.5 s / 76.7 s |
-| Average cost per answer                            | $0.0280         |
+| Average / p95 latency                              | 33.1 s / 56.8 s |
+| Average cost per answer                            | $0.0232         |
 | Errors                                             | 0               |
 
-_Only 5 questions so far (3 answerable, 2 unanswerable), so treat these as a smoke test, not a benchmark. The set will grow to 30+._
+_42 questions across all 7 loaded documents (36 answerable, 6 that the documents can't answer). Misses, honestly reported: retrieval didn't surface the expected clause for 5 questions (two Venture Capital / portfolio-management clauses in the Fund Management Regulations and two paragraphs of the cyber security certification circular), one answerable question was declined, and one out-of-scope question (IFSC Banking Unit capital adequacy) got an answer instead of a refusal. Every answer that was shown had all its citations verified._
 
 <!-- EVAL:END -->
 

@@ -1,6 +1,6 @@
 import { ObligationsView, type ObligationItem } from "@/components/obligations/obligations-view";
 import { PageHeader } from "@/components/page-header";
-import { listObligations } from "@/lib/data";
+import { listObligations, obligationCounts } from "@/lib/data";
 import { isEntityTypeId } from "@/lib/entities";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,8 @@ export default async function ObligationsPage({
   const raw = (await searchParams).entity;
   const entity = isEntityTypeId(raw) ? raw : null;
 
+  const countsRes = await obligationCounts();
+  const counts = countsRes.ok ? countsRes.data : undefined;
   let items: ObligationItem[] = [];
   let error: string | null = null;
   if (entity) {
@@ -42,10 +44,11 @@ export default async function ObligationsPage({
   return (
     <>
       <PageHeader
+        eyebrow="Obligations register"
         title="Obligations by entity type"
-        description="Clauses that require or prohibit something, tagged for your entity type. Tags are AI-assigned: open a clause to check its source."
+        description="Every clause that requires or prohibits something, mapped to the entities it applies to. Tags are AI-assigned, so each one links to its source clause for checking."
       />
-      <ObligationsView entity={entity} items={items} error={error} />
+      <ObligationsView entity={entity} items={items} error={error} counts={counts} />
     </>
   );
 }
