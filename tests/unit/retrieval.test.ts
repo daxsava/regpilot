@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  expandScheduleReferences,
+  MAX_SCHEDULE_CHUNKS,
   modelQueryRewriter,
+  scheduleReferences,
   retrieve,
   toFullTextQuery,
   type HybridRow,
@@ -130,5 +133,52 @@ describe("askRequestSchema", () => {
       false,
     );
     expect(schema.safeParse({ question: 42 }).success).toBe(false);
+  });
+});
+
+describe("schedule cross-references", () => {
+  const ref = (over: Partial<HybridRow>): HybridRow => ({ ...row("x"), ...over });
+  const schedule = (id: string, documentId = DOC_FM.id): HybridRow =>
+    ref({ id, document_id: documentId, clause_ref: "Second Schedule", text: "USD 75,000" });
+
+  it("finds schedule references in clause text", () => {
+    expect(
+      scheduleReferences(
+        "as specified in Second Schedule and the second schedule, see Fifth Schedule",
+      ),
+    ).toEqual(["Second Schedule", "Fifth Schedule"]);
+    expect(scheduleReferences("scheduled meetings")).toEqual([]);
+  });
+
+  it("adds the referenced schedule from the same document, after the ranked hits", async () => {
+    const fetchSchedule = vi.fn(async () => [schedule("s1"), schedule("s2")]);
+    const rows = [ref({ id: "r8", text: "net worth as specified in Second Schedule" })];
+    const out = await expandScheduleReferences(rows, fetchSchedule);
+    expect(fetchSchedule).toHaveBeenCalledWith(DOC_FM.id, "Second Schedule", 2);
+    expect(out.map((r) => r.id)).toEqual(["r8", "s1", "s2"]);
+    expect(out[1].score).toBe(0);
+  });
+
+  it("skips schedules already retrieved and caps the extra chunks", async () => {
+    const already = [
+      ref({ id: "r1", text: "see Second Schedule, Third Schedule, Fourth Schedule" }),
+      schedule("s0"),
+    ];
+    const fetchSchedule = vi.fn(async (_d: string, name: string) => [
+      ref({ id: `${name}-a`, clause_ref: name }),
+      ref({ id: `${name}-b`, clause_ref: name }),
+    ]);
+    const out = await expandScheduleReferences(already, fetchSchedule);
+    expect(fetchSchedule).not.toHaveBeenCalledWith(DOC_FM.id, "Second Schedule", 2);
+    expect(out.length - already.length).toBe(MAX_SCHEDULE_CHUNKS);
+  });
+
+  it("retrieve() uses fetchSchedule when provided", async () => {
+    const d = deps({
+      search: vi.fn(async () => [ref({ id: "r8", text: "as per the Second Schedule" })]),
+      fetchSchedule: vi.fn(async () => [schedule("s1")]),
+    });
+    const res = await retrieve("net worth?", null, d);
+    expect(res.chunks.map((c) => c.id)).toEqual(["r8", "s1"]);
   });
 });

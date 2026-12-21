@@ -6,7 +6,7 @@
       "question": "What minimum net worth must a Fund Management Entity maintain?",
       "entity_type": "fund_management_entity",
       "expected_document": "ifsca-fund-management-regulations-2025",
-      "expected_clause_ref": "Regulation 5",
+      "expected_clause_ref": "Regulation 8",
       "answerable": true
     },
     {
@@ -14,7 +14,7 @@
       "question": "Does a Fund Management Entity need a principal officer based in the IFSC?",
       "entity_type": "fund_management_entity",
       "expected_document": "ifsca-fund-management-regulations-2025",
-      "expected_clause_ref": null,
+      "expected_clause_ref": "Regulation 7",
       "answerable": true,
       "notes": "Fill in the clause once you've checked it in the PDF."
     },

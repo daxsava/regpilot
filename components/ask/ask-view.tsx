@@ -14,7 +14,7 @@ import { ProgressSteps } from "./progress-steps";
 
 export const EXAMPLE_QUESTIONS = [
   "What minimum net worth must a Fund Management Entity maintain?",
-  "What KYC and anti-money laundering obligations apply to an IFSC Banking Unit?",
+  "What must regulated entities do about CERT-In cyber security advisories, and by when?",
   "Who can be appointed as principal officer, and must they be based in the IFSC?",
   "What is the corporate income tax rate for units in GIFT City?",
 ];

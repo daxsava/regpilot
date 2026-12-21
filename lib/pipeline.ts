@@ -16,6 +16,7 @@ import {
   modelQueryRewriter,
   retrieve,
   supabaseDocuments,
+  supabaseSchedule,
   supabaseSearch,
   type RetrievalDeps,
 } from "./retrieval";
@@ -39,6 +40,7 @@ export function defaultPipelineDeps(): PipelineDeps {
       embed: embedderAdapter(embedder),
       search: supabaseSearch(db),
       fetchDocuments: supabaseDocuments(db),
+      fetchSchedule: supabaseSchedule(db),
     },
     generate: modelAnswerGenerator(answer.model),
     models: { answer: answer.id, cheap: cheap.id, embedding: embedder.model },

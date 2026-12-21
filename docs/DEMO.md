@@ -26,15 +26,15 @@ clause, and when the documents don't answer a question it says so._
 
 Entity type: **Fund Management Entity**. Click the example question, or type:
 
-> **"What minimum net worth must a Fund Management Entity maintain, and what happens if it falls
-> short?"**
+> **"What minimum net worth must a Fund Management Entity maintain?"**
 
 While it runs, point at the progress steps:
 
 > "It searches the regulations, drafts an answer, and then _checks every citation in code_. If a
 > quote doesn't match the source, the model is sent the exact errors and asked to fix them."
 
-When the answer appears, click citation chip **1**:
+The answer gives USD 75,000 / 500,000 / 1,000,000 by FME category. When it appears, click the
+chip on that claim (it cites the Second Schedule table):
 
 > "Every statement has a numbered source. Here's the clause, the page, and the exact words the
 > answer relies on, highlighted. One click takes you to the original IFSCA PDF at that page."
@@ -45,7 +45,7 @@ If the "N statements removed" note appears, point it out; it's a strength, not a
 
 ### 0:55–1:20 · Question 2: obligations for an entity
 
-Go to **Obligations** and choose **IFSC Banking Unit**:
+Go to **Obligations** and choose **Broker-Dealer**:
 
 > "Instead of asking, a compliance team can list every obligation that applies to its licence type,
 > grouped by document, each with its clause reference."
