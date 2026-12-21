@@ -66,6 +66,7 @@ export async function POST(req: Request) {
           retrievedChunkIds: result.retrieved.map((c) => c.id),
           validationErrors: result.trace.validationErrors.map((e) => e.code),
           repairAttempts: result.trace.repairAttempts,
+          relinkedCitations: result.trace.relinkedCitations,
           firstPassValid: result.trace.firstPassValid,
           finalValid: result.trace.finalValid,
           removedCount: result.trace.removedCount,

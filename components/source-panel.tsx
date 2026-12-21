@@ -12,6 +12,7 @@ import {
 import { findQuoteSpans, segmentText } from "@/lib/highlight";
 import { formatDate, pageLabel, sourceHref } from "@/lib/source-link";
 import type { SourceDocument } from "@/lib/schemas";
+import { docTypeLabel } from "@/lib/doc-types";
 
 export interface PanelSource {
   number?: number;
@@ -21,18 +22,6 @@ export interface PanelSource {
   pageEnd: number;
   text: string;
   document: SourceDocument;
-}
-
-const DOC_TYPE_LABEL: Record<string, string> = {
-  regulation: "Regulation",
-  circular: "Circular",
-  master_circular: "Master circular",
-  faq: "FAQ",
-  other: "Document",
-};
-
-export function docTypeLabel(t: string): string {
-  return DOC_TYPE_LABEL[t] ?? t;
 }
 
 /** Side panel showing a source clause with the quoted text highlighted. */

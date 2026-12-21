@@ -9,6 +9,7 @@ import { SourcePanel, type PanelSource } from "@/components/source-panel";
 import { ENTITY_TYPES } from "@/lib/entities";
 import type { AnswerClaim, CitedSource } from "@/lib/schemas";
 import type { DocSummary } from "@/lib/summaries";
+import { groupCitations } from "@/lib/highlight";
 
 type State =
   | { kind: "idle" }
@@ -72,8 +73,8 @@ export function SummaryCard({ documentId, autoLoad }: { documentId: string; auto
   const changes = answer.claims.filter((c) => c.kind !== "action");
   const actions = answer.claims.filter((c) => c.kind === "action");
 
-  const cite = (s: CitedSource, quote: string) => {
-    setSel({ source: s, quotes: [quote] });
+  const cite = (s: CitedSource, quotes: string[]) => {
+    setSel({ source: s, quotes });
     setOpen(true);
   };
 
@@ -82,13 +83,13 @@ export function SummaryCard({ documentId, autoLoad }: { documentId: string; auto
       {claims.map((c, i) => (
         <li key={i} className="text-sm leading-relaxed">
           {c.text}
-          {c.citations.map((ct, j) => {
+          {groupCitations(c.citations).map((ct) => {
             const s = byNumber.get(ct.sourceNumber);
             return s ? (
               <button
-                key={j}
+                key={ct.sourceNumber}
                 type="button"
-                onClick={() => cite(s, ct.quote)}
+                onClick={() => cite(s, ct.quotes)}
                 aria-label={`Source ${ct.sourceNumber}: ${s.clauseRef ?? "passage"}`}
                 className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-primary/30 bg-primary/5 px-1 align-middle text-[11px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
               >

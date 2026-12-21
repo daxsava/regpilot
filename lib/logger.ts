@@ -9,6 +9,7 @@ export interface AskLogRecord {
   retrievedChunkIds: string[];
   validationErrors: string[]; // error codes of the chosen attempt
   repairAttempts: number;
+  relinkedCitations?: number;
   firstPassValid: boolean;
   finalValid: boolean;
   removedCount: number;

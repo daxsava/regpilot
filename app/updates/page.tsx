@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
-import { docTypeLabel } from "@/components/source-panel";
+import { docTypeLabel } from "@/lib/doc-types";
 import { SummaryCard } from "@/components/updates/summary-card";
 import { listDocuments } from "@/lib/data";
 import { formatDate, sourceHref } from "@/lib/source-link";

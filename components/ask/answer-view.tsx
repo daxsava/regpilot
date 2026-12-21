@@ -2,9 +2,10 @@
 
 import { AlertTriangle, CircleHelp, SearchX, ShieldCheck } from "lucide-react";
 import { ConfidenceBadge } from "@/components/confidence-badge";
-import { docTypeLabel } from "@/components/source-panel";
+import { docTypeLabel } from "@/lib/doc-types";
 import type { CitedSource, FinalAnswer } from "@/lib/schemas";
 import { pageLabel } from "@/lib/source-link";
+import { groupCitations } from "@/lib/highlight";
 
 export interface CitationSelection {
   source: CitedSource;
@@ -64,15 +65,15 @@ export function AnswerView({
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
             <span>
               {claim.text}
-              {claim.citations.map((c, j) => {
+              {groupCitations(claim.citations).map((c) => {
                 const src = byNumber.get(c.sourceNumber);
                 if (!src) return null;
                 return (
                   <CitationChip
-                    key={j}
+                    key={c.sourceNumber}
                     n={c.sourceNumber}
                     label={`Source ${c.sourceNumber}: ${src.clauseRef ?? src.document.title}`}
-                    onClick={() => onCite({ source: src, quotes: [c.quote] })}
+                    onClick={() => onCite({ source: src, quotes: c.quotes })}
                   />
                 );
               })}

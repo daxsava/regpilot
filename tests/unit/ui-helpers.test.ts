@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { csvCell, toCsv } from "@/lib/csv";
-import { findQuoteSpans, segmentText } from "@/lib/highlight";
+import { findQuoteSpans, groupCitations, segmentText } from "@/lib/highlight";
 import { formatDate, pageLabel, sourceHref } from "@/lib/source-link";
 import { affectedEntities, summarySourceHash, SUMMARY_SYSTEM_PROMPT } from "@/lib/summaries";
 import { answerWithValidation, type GenerateAnswer } from "@/lib/answer";
@@ -135,5 +135,20 @@ describe("circular summaries", () => {
     expect(generate.mock.calls[0][0].system).toBe(SUMMARY_SYSTEM_PROMPT);
     expect(generate.mock.calls[0][0].messages[0].content).toBe("circular prompt");
     expect(answer.claims.map((c) => c.kind)).toEqual(["change", "action"]);
+  });
+});
+
+describe("groupCitations", () => {
+  it("merges citations to the same source into one chip, keeping all quotes in order", () => {
+    expect(
+      groupCitations([
+        { sourceNumber: 3, quote: "a" },
+        { sourceNumber: 1, quote: "b" },
+        { sourceNumber: 3, quote: "c" },
+      ]),
+    ).toEqual([
+      { sourceNumber: 3, quotes: ["a", "c"] },
+      { sourceNumber: 1, quotes: ["b"] },
+    ]);
   });
 });

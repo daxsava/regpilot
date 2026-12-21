@@ -279,6 +279,35 @@ function snippet(s: string, max = 120): string {
   return t.length > max ? `${t.slice(0, max)}…` : t;
 }
 
+/**
+ * Deterministic citation fix-up, run before validation: when a quote is not in the
+ * source it cites but matches exactly one OTHER retrieved source, point the citation
+ * at that source. The quote itself is unchanged and is still verified word for word
+ * by validateAnswer, so this only corrects a mislabelled source number.
+ */
+export function relinkCitations(
+  answer: ModelAnswer,
+  sources: ValidationSource[],
+  threshold = DEFAULT_SIMILARITY_THRESHOLD,
+): { answer: ModelAnswer; relinked: number } {
+  const byId = new Map(sources.map((s) => [s.sourceId, s]));
+  let relinked = 0;
+  const claims = answer.claims.map((claim) => ({
+    ...claim,
+    citations: claim.citations.map((cit) => {
+      const cited = byId.get(cit.chunk_id);
+      if (!cited || quoteScore(cit.quote, cited.text) >= threshold) return cit;
+      const matches = sources.filter(
+        (s) => s.sourceId !== cit.chunk_id && quoteScore(cit.quote, s.text) >= threshold,
+      );
+      if (matches.length !== 1) return cit;
+      relinked++;
+      return { ...cit, chunk_id: matches[0].sourceId };
+    }),
+  }));
+  return { answer: { ...answer, claims }, relinked };
+}
+
 export function validateAnswer(
   answer: ModelAnswer,
   sources: ValidationSource[],

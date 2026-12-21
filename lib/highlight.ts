@@ -81,3 +81,16 @@ export function segmentText(text: string, spans: Span[]): { text: string; highli
   if (pos < text.length) out.push({ text: text.slice(pos), highlight: false });
   return out;
 }
+
+/** One chip per source: citations to the same source are merged, keeping every quote. */
+export function groupCitations<C extends { sourceNumber: number; quote: string }>(
+  citations: C[],
+): { sourceNumber: number; quotes: string[] }[] {
+  const out: { sourceNumber: number; quotes: string[] }[] = [];
+  for (const c of citations) {
+    const g = out.find((x) => x.sourceNumber === c.sourceNumber);
+    if (g) g.quotes.push(c.quote);
+    else out.push({ sourceNumber: c.sourceNumber, quotes: [c.quote] });
+  }
+  return out;
+}

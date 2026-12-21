@@ -111,7 +111,7 @@ export function summarySourceHash(chunks: { id: string; text: string }[], model:
   return sha256(`${model}\n${chunks.map((c) => `${c.id}:${sha256(c.text)}`).join("\n")}`);
 }
 
-async function loadDocChunks(db: SupabaseClient, documentId: string) {
+export async function loadDocChunks(db: SupabaseClient, documentId: string) {
   const [{ data: doc, error: docErr }, { data: rows, error: chunkErr, count }] = await Promise.all([
     db
       .from("documents")

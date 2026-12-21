@@ -23,6 +23,7 @@ import {
 } from "./schemas";
 import {
   pruneAnswer,
+  relinkCitations,
   validateAnswer,
   type ValidateOptions,
   type ValidationError,
@@ -99,6 +100,8 @@ export interface AnswerTrace {
   removedCount: number;
   usage: TokenUsageLike;
   validationErrors: ValidationError[]; // errors of the chosen attempt
+  /** Citations whose source number code corrected (quote matched another source exactly). */
+  relinkedCitations: number;
 }
 
 export interface AnswerResult {
@@ -240,6 +243,7 @@ export async function answerWithValidation(
         removedCount: 0,
         usage,
         validationErrors: [],
+        relinkedCitations: 0,
       },
     };
   }
@@ -252,6 +256,7 @@ export async function answerWithValidation(
   ];
   const attempts: Attempt[] = [];
   const logs: AttemptLog[] = [];
+  let relinkedCitations = 0;
 
   for (let attempt = 1; attempt <= maxRepairs + 1; attempt++) {
     emit({ type: "stage", stage: attempt === 1 ? "drafting" : "repairing", attempt });
@@ -265,8 +270,10 @@ export async function answerWithValidation(
       const res = await generate({ system: opts.prompt?.system ?? ANSWER_SYSTEM_PROMPT, messages });
       usage.inputTokens += res.usage.inputTokens;
       usage.outputTokens += res.usage.outputTokens;
-      object = res.object;
       emit({ type: "stage", stage: "checking", attempt });
+      const fixed = relinkCitations(res.object, vSources, opts.validate?.similarityThreshold);
+      object = fixed.answer;
+      relinkedCitations += fixed.relinked;
       validation = validateAnswer(object, vSources, opts.validate);
       errors = validation.errors;
       previous = object;
@@ -321,6 +328,7 @@ export async function answerWithValidation(
         removedCount: 0,
         usage,
         validationErrors: [],
+        relinkedCitations,
       },
     };
   }
@@ -340,6 +348,7 @@ export async function answerWithValidation(
       removedCount,
       usage,
       validationErrors: best.validation.errors,
+      relinkedCitations,
     },
   };
 }

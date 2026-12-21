@@ -6,6 +6,7 @@ import {
   normalizeText,
   pruneAnswer,
   quoteScore,
+  relinkCitations,
   validateAnswer,
 } from "@/lib/validate";
 import { clone, REFUSAL_ANSWER, V_SOURCES, VALID_ANSWER } from "../fixtures/sources";
@@ -236,5 +237,45 @@ describe("pruneAnswer", () => {
     const p = pruneAnswer(a, validateAnswer(a, V_SOURCES));
     expect(p.summaryRemoved).toBe(true);
     expect(p.answer.answer_summary).toBe("");
+  });
+});
+
+describe("relinkCitations", () => {
+  const quote =
+    "Every fund management entity shall appoint a principal officer who is based in the IFSC";
+  const answerCiting = (chunkId: string, q = quote) => ({
+    ...clone(VALID_ANSWER),
+    claims: [
+      {
+        text: "An FME must appoint a principal officer based in the IFSC.",
+        citations: [{ chunk_id: chunkId, quote: q }],
+      },
+    ],
+  });
+  const S2 = V_SOURCES[1];
+
+  it("re-points a quote that matches exactly one other source, which then validates", () => {
+    const { answer, relinked } = relinkCitations(answerCiting(S1.sourceId), V_SOURCES);
+    expect(relinked).toBe(1);
+    expect(answer.claims[0].citations[0].chunk_id).toBe(S2.sourceId);
+    expect(answer.claims[0].citations[0].quote).toBe(quote);
+    expect(validateAnswer(answer, V_SOURCES).valid).toBe(true);
+  });
+
+  it("leaves correct citations, unknown ids and unmatched quotes alone", () => {
+    expect(relinkCitations(answerCiting(S2.sourceId), V_SOURCES).relinked).toBe(0);
+    expect(relinkCitations(answerCiting("S99"), V_SOURCES).relinked).toBe(0);
+    const madeUp = answerCiting(
+      S1.sourceId,
+      "Every entity shall keep a net worth of USD 1 at all times",
+    );
+    const out = relinkCitations(madeUp, V_SOURCES);
+    expect(out.relinked).toBe(0);
+    expect(validateAnswer(out.answer, V_SOURCES).valid).toBe(false);
+  });
+
+  it("does not guess when the quote matches several other sources", () => {
+    const dup = [...V_SOURCES, { ...S2, sourceId: "S9" }];
+    expect(relinkCitations(answerCiting(S1.sourceId), dup).relinked).toBe(0);
   });
 });
