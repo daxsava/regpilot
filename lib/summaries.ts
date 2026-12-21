@@ -16,6 +16,7 @@ import { sha256 } from "./ingest/hash";
 import { formatSources } from "./prompts";
 import type { FinalAnswer, RetrievedChunk, SourceDocument } from "./schemas";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { reasoningOptions } from "@/lib/reasoning";
 
 export const SUMMARY_MAX_CHUNKS = 40;
 export const SUMMARY_DOC_TYPES = ["circular"] as const;
@@ -63,7 +64,7 @@ export function summaryGenerator(model: LanguageModel): GenerateAnswer {
         system,
         messages,
         maxRetries: 1,
-        providerOptions: { anthropic: { effort: "medium" } },
+        providerOptions: reasoningOptions("medium"),
       });
       return {
         object: res.object,

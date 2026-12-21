@@ -7,8 +7,11 @@ import { z } from "zod";
 const serverEnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
   OPENAI_API_KEY: z.string().min(1).optional(),
-  ANSWER_MODEL: z.string().min(1).default("claude-sonnet-5-5"),
-  CHEAP_MODEL: z.string().min(1).default("claude-haiku-5-5"),
+  // Which provider serves the language models. Embeddings always use OpenAI.
+  AI_PROVIDER: z.enum(["openai", "anthropic"]).default("openai"),
+  // Defaults depend on AI_PROVIDER (see lib/ai.ts).
+  ANSWER_MODEL: z.string().min(1).optional(),
+  CHEAP_MODEL: z.string().min(1).optional(),
   EMBEDDING_MODEL: z.string().min(1).default("text-embedding-3-small"),
   NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),

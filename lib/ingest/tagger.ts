@@ -2,6 +2,7 @@ import { generateObject, type LanguageModel } from "ai";
 import { z } from "zod";
 import { ENTITY_TYPES, entityTagSchema, type EntityTag } from "../entities";
 import type { DocType } from "./manifest";
+import { reasoningOptions } from "@/lib/reasoning";
 
 export interface ChunkTags {
   entityTypes: EntityTag[];
@@ -114,7 +115,7 @@ export function modelTagGenerator(model: LanguageModel): GenerateTags {
       system,
       prompt,
       maxRetries: 2,
-      providerOptions: { anthropic: { effort: "low" } },
+      providerOptions: reasoningOptions("low"),
     });
     return {
       object: res.object,

@@ -29,6 +29,7 @@ import {
   type ValidationResult,
   type ValidationSource,
 } from "./validate";
+import { reasoningOptions } from "@/lib/reasoning";
 
 export interface TokenUsageLike {
   inputTokens: number;
@@ -61,7 +62,7 @@ export function modelAnswerGenerator(model: LanguageModel): GenerateAnswer {
         system,
         messages,
         maxRetries: 1,
-        providerOptions: { anthropic: { effort: "medium" } },
+        providerOptions: reasoningOptions("medium"),
       });
       return {
         object: res.object,

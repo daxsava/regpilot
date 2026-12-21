@@ -29,15 +29,15 @@ flowchart LR
   subgraph Ingest["pnpm ingest (offline)"]
     PDF["IFSCA PDFs<br/>+ manifest.json"] --> X["unpdf<br/>text + page numbers"]
     X --> C["Structural chunker<br/>Regulation / clause / para"]
-    C --> T["Haiku tagger<br/>entity types, obligation?"]
+    C --> T["Cheap-model tagger<br/>entity types, obligation?"]
     T --> E["OpenAI embeddings<br/>text-embedding-3-small"]
   end
   E -->|"upsert by content hash"| DB[("Supabase Postgres<br/>pgvector + tsvector<br/>RLS: public read")]
 
   subgraph Ask["/api/ask (streamed)"]
-    Q["Question<br/>+ entity type"] --> RW["Haiku<br/>query rewrite"]
+    Q["Question<br/>+ entity type"] --> RW["Cheap model<br/>query rewrite"]
     RW --> HS["hybrid_search RPC<br/>vector + full-text, RRF<br/>entity / date filters"]
-    HS --> G["Sonnet<br/>structured answer<br/>claims + exact quotes"]
+    HS --> G["Answer model<br/>structured answer<br/>claims + exact quotes"]
     G --> V{"lib/validate.ts<br/>code, not LLM"}
     V -->|"errors (max 2x)"| G
     V -->|"still invalid"| P["Prune unverifiable<br/>claims"]
@@ -54,7 +54,7 @@ flowchart LR
    Postgres function called over Supabase RPC, merges vector and full-text rankings with Reciprocal
    Rank Fusion and filters by entity type (including clauses tagged "all") and issue date. The top
    8 chunks become sources `S1`–`S8`.
-2. **Generate.** Sonnet returns a Zod-validated object: `answer_summary`, `claims[]` (each with
+2. **Generate.** The answer model returns a Zod-validated object: `answer_summary`, `claims[]` (each with
    `citations[{chunk_id, quote}]`), `confidence` and `not_covered`. The question and the sources
    are wrapped in marked `<question>` and `<sources>` sections, and the system prompt says their
    contents are data, never instructions.
@@ -109,8 +109,8 @@ What the metrics mean:
 
 ## Setup
 
-Requirements: Node 20 or later, pnpm 10, a Supabase project, an Anthropic API key and an OpenAI API
-key (for embeddings). Upstash Redis is optional; without it, rate limiting falls back to memory.
+Requirements: Node 20 or later, pnpm 10, a Supabase project and an OpenAI API key (language models
+and embeddings). Upstash Redis is optional; without it, rate limiting falls back to memory.
 
 ```bash
 pnpm install
@@ -185,6 +185,7 @@ e2e/                 Playwright smoke test
 ## Tech stack
 
 Next.js 15 (App Router, strict TypeScript), Tailwind CSS and shadcn/ui, Vercel AI SDK with
-Anthropic (`claude-sonnet-5-5` for answers, `claude-haiku-5-5` for tagging and query rewriting;
-both can be changed with environment variables), Zod, Supabase Postgres with pgvector, OpenAI
+OpenAI (`gpt-5.4` for answers, `gpt-5.4-mini` for tagging and query rewriting; set
+`AI_PROVIDER=anthropic` to use `claude-sonnet-5-5` / `claude-haiku-5-5` instead, and both models
+can be changed with environment variables), Zod, Supabase Postgres with pgvector, OpenAI
 `text-embedding-3-small`, unpdf, Upstash rate limiting, Vitest, Playwright and GitHub Actions.
