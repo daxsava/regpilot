@@ -5,7 +5,7 @@ import type { Embedder } from "./embeddings";
 import { buildRewritePrompt, REWRITE_SYSTEM_PROMPT } from "./prompts";
 import type { RetrievedChunk, SourceDocument } from "./schemas";
 import type { TokenUsageLike } from "./answer";
-import { reasoningOptions } from "@/lib/reasoning";
+import { REASONING, reasoningOptions } from "@/lib/reasoning";
 
 export const DEFAULT_TOP_K = 8;
 
@@ -189,7 +189,7 @@ export function modelQueryRewriter(model: LanguageModel): RetrievalDeps["rewrite
         system: REWRITE_SYSTEM_PROMPT,
         prompt: buildRewritePrompt(question, entityType),
         maxRetries: 1,
-        providerOptions: reasoningOptions("low"),
+        providerOptions: reasoningOptions(REASONING.rewrite),
       });
       const query = res.object.search_query.trim().slice(0, 300) || question;
       return {

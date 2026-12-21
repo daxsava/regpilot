@@ -70,8 +70,9 @@ Open **Accuracy**:
 
 > "We don't ask you to trust it, we measure it. On 42 test questions across all seven documents,
 > the repair loop takes answers with fully valid citations from **95% on the first draft to 100%**,
-> and **100%** of what users see is verified by code. Retrieval finds the expected clause **86%** of
-> the time, and it declines **5 of 6** out-of-scope questions, at about **2 cents** per answer."
+> and **100%** of what users see is verified by code. Retrieval finds the expected clause **81%** of
+> the time, and it declines **5 of 6** out-of-scope questions, in about **20 seconds** and under
+> **2 cents** per answer."
 
 These numbers are from the 42-question run on 21 Dec 2026. If asked about the misses: they're listed on the Accuracy page, question by question. Close with:
 

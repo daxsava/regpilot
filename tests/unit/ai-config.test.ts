@@ -17,4 +17,11 @@ describe("AI provider config", () => {
       openai: { reasoningEffort: "low" },
     });
   });
+
+  it("maps 'none' to Anthropic's lowest effort, since it has no 'none'", () => {
+    expect(reasoningOptions("none")).toEqual({
+      anthropic: { effort: "low" },
+      openai: { reasoningEffort: "none" },
+    });
+  });
 });

@@ -89,16 +89,18 @@ Evaluation on 42 questions (36 answerable, 6 unanswerable), 2026-12-21, gpt-5.4 
 
 | Metric                                             | Value           |
 | -------------------------------------------------- | --------------- |
-| Retrieval hit rate (expected clause in top 8)      | 86%             |
+| Retrieval hit rate (expected clause in top 8)      | 81%             |
 | Correct refusals (unanswerable questions declined) | 83%             |
 | Answer rate (answerable questions answered)        | 97%             |
 | Average repair attempts                            | 0.05            |
 | Average unverified statements removed              | 0.00            |
-| Average / p95 latency                              | 33.1 s / 56.8 s |
-| Average cost per answer                            | $0.0232         |
+| Average / p95 latency                              | 20.3 s / 32.9 s |
+| Average cost per answer                            | $0.0176         |
 | Errors                                             | 0               |
 
-_42 questions across all 7 loaded documents (36 answerable, 6 that the documents can't answer). Misses, honestly reported: retrieval didn't surface the expected clause for 5 questions (two Venture Capital / portfolio-management clauses in the Fund Management Regulations and two paragraphs of the cyber security certification circular), one answerable question was declined, and one out-of-scope question (IFSC Banking Unit capital adequacy) got an answer instead of a refusal. Every answer that was shown had all its citations verified._
+_42 questions across all 7 loaded documents (36 answerable, 6 that the documents can't answer). Misses, reported as they are: retrieval didn't surface the expected clause for 7 questions (mostly Venture Capital and portfolio-management clauses in the Fund Management Regulations, and two paragraphs of the cyber security certification circular); one answerable question was declined; and one out-of-scope question (IFSC Banking Unit capital adequacy) got an answer instead of a refusal. Every answer shown had all its citations verified. Retrieval varies by a few questions between runs because the rewritten search query isn't identical each time: a retrieval-only check scored 33/36 (92%) on the same set._
+
+_Speed: the answer model runs at reasoning effort `low` and the query rewrite with no reasoning (`lib/reasoning.ts`). Measured against the earlier `medium` setting on the same 42 questions, average latency fell from 33.1 s to 20.3 s (p95 56.8 s → 32.9 s) and cost from $0.023 to $0.018 per answer, with citation validity unchanged._
 
 <!-- EVAL:END -->
 
