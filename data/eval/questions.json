@@ -1,5 +1,5 @@
 {
-  "_readme": "Evaluation questions for `pnpm eval`. Expand to 30+. Fields: id (unique), question, entity_type (an id from lib/entities.ts or null), expected_document (the document slug from data/raw/manifest.json, or null), expected_clause_ref (e.g. 'Regulation 5(2)' or 'Para 3.1', or null), answerable (false = the loaded documents don't answer it and RegPilot should decline). The examples below point at the template manifest entries: replace them with questions about your real documents, checking each expected clause against the PDF.",
+  "_readme": "Evaluation questions for `pnpm eval`. Fields: id (unique), question, entity_type (an id from lib/entities.ts or null), expected_document (the document slug, as in data/processed/<slug>.json), expected_clause_ref (e.g. 'Regulation 5(2)' or 'Para 3'; a parent ref also matches its sub-clauses), answerable (false = the loaded documents don't answer it and RegPilot should decline), notes (the expected answer, for reviewers). Every expected clause was checked against the extracted text of the PDF.",
   "questions": [
     {
       "id": "fme-net-worth",
@@ -15,8 +15,7 @@
       "entity_type": "fund_management_entity",
       "expected_document": "ifsca-fund-management-regulations-2025",
       "expected_clause_ref": "Regulation 7",
-      "answerable": true,
-      "notes": "Fill in the clause once you've checked it in the PDF."
+      "answerable": true
     },
     {
       "id": "cert-in-deadline",
@@ -43,6 +42,336 @@
       "expected_clause_ref": null,
       "answerable": false,
       "notes": "Outside IFSCA's remit; tests that the model doesn't answer from general knowledge."
+    },
+    {
+      "id": "fme-registration-categories",
+      "question": "Under which categories can an entity register as a Fund Management Entity?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 3(4)",
+      "answerable": true,
+      "notes": "Authorised FME, Registered FME (Non-Retail), Registered FME (Retail)."
+    },
+    {
+      "id": "fme-compliance-officer",
+      "question": "Does a Registered FME need a compliance officer in addition to its principal officer?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 7(2)",
+      "answerable": true
+    },
+    {
+      "id": "fme-po-experience",
+      "question": "How many years of experience must the principal officer of an FME have?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 7(5)",
+      "answerable": true,
+      "notes": "At least 5 years in related activities (7(5)(b)); 3 years for a compliance officer with a professional qualification."
+    },
+    {
+      "id": "fme-aum-additional-kmp",
+      "question": "When must an FME appoint an additional key managerial person for fund management because of the size of its AUM?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 7(4)",
+      "answerable": true,
+      "notes": "AUM of at least USD 1 billion at year end; appoint within 6 months."
+    },
+    {
+      "id": "fme-office",
+      "question": "What office requirements apply to an FME in the IFSC?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 10",
+      "answerable": true,
+      "notes": "Adequate infrastructure; office dedicated, secured and accessible only by authorised persons."
+    },
+    {
+      "id": "fme-vc-investors",
+      "question": "How many investors can a Venture Capital scheme have, and what is the minimum investment?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 20",
+      "answerable": true,
+      "notes": "Max 50 investors; USD 250,000 (USD 60,000 for employees/directors); accredited investors allowed."
+    },
+    {
+      "id": "fme-vc-corpus",
+      "question": "What are the minimum and maximum corpus sizes for a Venture Capital scheme?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 23(1)",
+      "answerable": true,
+      "notes": "Min USD 3 million, max USD 200 million."
+    },
+    {
+      "id": "fme-restricted-contribution",
+      "question": "How much must an FME contribute to a close-ended restricted scheme?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 40(1)",
+      "answerable": true,
+      "notes": "2.5% of corpus or USD 750,000, whichever is lower, capped at 10%."
+    },
+    {
+      "id": "fme-contribution-waiver",
+      "question": "When is an FME exempted from contributing to its restricted scheme?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 40(4)",
+      "answerable": true
+    },
+    {
+      "id": "fme-pms-minimum",
+      "question": "What is the minimum amount a client must invest under a portfolio management agreement with an FME?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 77(1)",
+      "answerable": true,
+      "notes": "USD 75,000; not applicable to accredited investors."
+    },
+    {
+      "id": "fme-pms-borrowing",
+      "question": "Can an FME borrow funds or securities on behalf of its portfolio management clients?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 77(6)",
+      "answerable": true,
+      "notes": "No."
+    },
+    {
+      "id": "fme-record-retention",
+      "question": "How long must an FME preserve its books of account and records?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 119(2)",
+      "answerable": true,
+      "notes": "At least eight years in electronic form; scheme records five years after winding up (119(3))."
+    },
+    {
+      "id": "fme-bcp-review",
+      "question": "How often must a registered FME review its business continuity plan?",
+      "entity_type": "fund_management_entity",
+      "expected_document": "ifsca-fund-management-regulations-2025",
+      "expected_clause_ref": "Regulation 121(3)",
+      "answerable": true,
+      "notes": "Annually."
+    },
+    {
+      "id": "cmi-compliance-officer",
+      "question": "Must a broker-dealer appoint a separate compliance officer, and where must that person be based?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 9(1)",
+      "answerable": true,
+      "notes": "Principal officer and separate compliance officer, based out of IFSC."
+    },
+    {
+      "id": "cmi-po-experience",
+      "question": "How much experience must the principal officer of a capital market intermediary have?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 9(3)",
+      "answerable": true,
+      "notes": "At least three years in the financial services market."
+    },
+    {
+      "id": "cmi-registration-validity",
+      "question": "How long is a capital market intermediary's certificate of registration valid?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 13",
+      "answerable": true,
+      "notes": "Perpetual unless suspended or cancelled."
+    },
+    {
+      "id": "cmi-record-retention",
+      "question": "For how long must a capital market intermediary keep its books of account and records?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 16(1)",
+      "answerable": true,
+      "notes": "Minimum eight years, electronic retrieval form."
+    },
+    {
+      "id": "cmi-audit-deadline",
+      "question": "By what date must a capital market intermediary file its annual compliance audit report with IFSCA?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 25(2)",
+      "answerable": true,
+      "notes": "30 September of the year."
+    },
+    {
+      "id": "cmi-multi-category-net-worth",
+      "question": "If an entity is registered as a capital market intermediary in several categories, which net worth requirement applies?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 7(4)",
+      "answerable": true,
+      "notes": "The highest applicable minimum."
+    },
+    {
+      "id": "cmi-branch-net-worth",
+      "question": "Can a capital market intermediary set up as a branch keep its net worth at the parent level?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 7(2)",
+      "answerable": true,
+      "notes": "Yes, if earmarked for the IFSC branch."
+    },
+    {
+      "id": "cmi-ia-own-account",
+      "question": "Can an investment adviser trade on its own account against advice it has given clients?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 34(6)",
+      "answerable": true,
+      "notes": "Not for 15 days, unless a revised assessment is given 24 hours ahead."
+    },
+    {
+      "id": "cmi-ia-remuneration",
+      "question": "Can an investment adviser take commission from product issuers for products it advises on?",
+      "entity_type": "broker_dealer",
+      "expected_document": "ifsca-cmi-regulations-2025",
+      "expected_clause_ref": "Regulation 34(4)",
+      "answerable": true,
+      "notes": "No; consideration only from the client being advised."
+    },
+    {
+      "id": "fc-balance-sheet-currency",
+      "question": "In which currency must a Finance Company in IFSC maintain its balance sheet?",
+      "entity_type": "finance_company",
+      "expected_document": "ifsca-finance-company-regulations",
+      "expected_clause_ref": "Regulation 6",
+      "answerable": true,
+      "notes": "USD. The text of 6(3) sits in the chunk labelled 6(2), so the expected ref is the whole regulation."
+    },
+    {
+      "id": "fc-kyc",
+      "question": "Which KYC and anti-money laundering norms apply to a Finance Company in the IFSC?",
+      "entity_type": "finance_company",
+      "expected_document": "ifsca-finance-company-regulations",
+      "expected_clause_ref": "Regulation 7",
+      "answerable": true,
+      "notes": "Those specified for a Banking Unit in IFSCs."
+    },
+    {
+      "id": "fc-reporting-currency",
+      "question": "In what currency must a Finance Company report to IFSCA?",
+      "entity_type": "finance_company",
+      "expected_document": "ifsca-finance-company-regulations",
+      "expected_clause_ref": "Regulation 9(2)",
+      "answerable": true,
+      "notes": "US Dollar unless otherwise specified."
+    },
+    {
+      "id": "iio-registration-validity",
+      "question": "How long does an IFSC Insurance Office's registration remain valid?",
+      "entity_type": "insurance_office",
+      "expected_document": "ifsca-insurance-business-regulations-2021",
+      "expected_clause_ref": "Regulation 7(2)",
+      "answerable": true,
+      "notes": "Valid unless revoked or cancelled."
+    },
+    {
+      "id": "iio-foreign-insurer-eligibility",
+      "question": "What must a foreign insurer have before setting up a branch IIO in the IFSC?",
+      "entity_type": "insurance_office",
+      "expected_document": "ifsca-insurance-business-regulations-2021",
+      "expected_clause_ref": "Regulation 5(2)",
+      "answerable": true,
+      "notes": "Registered/licensed in home country, NOC from home regulator, among others."
+    },
+    {
+      "id": "iio-direct-business-scope",
+      "question": "From where may an IIO registered for direct insurance write business?",
+      "entity_type": "insurance_office",
+      "expected_document": "ifsca-insurance-business-regulations-2021",
+      "expected_clause_ref": "Regulation 13",
+      "answerable": true,
+      "notes": "Within IFSC, from other SEZs and from outside India."
+    },
+    {
+      "id": "iio-solvency",
+      "question": "What solvency margin must the branch of a foreign insurer in the IFSC maintain?",
+      "entity_type": "insurance_office",
+      "expected_document": "ifsca-insurance-business-regulations-2021",
+      "expected_clause_ref": "Regulation 17(4)",
+      "answerable": true,
+      "notes": "As stipulated by its home country regulator."
+    },
+    {
+      "id": "cyber-cert-deadline",
+      "question": "Within what time must a Designated Officer obtain the NISM cyber security certification?",
+      "entity_type": null,
+      "expected_document": "circular-cyber-security-certification-2026-10-27",
+      "expected_clause_ref": "Para 8",
+      "answerable": true,
+      "notes": "Six months from the exam going live or from appointment, whichever is later."
+    },
+    {
+      "id": "cyber-cert-records",
+      "question": "What records must regulated entities keep about cyber security certifications?",
+      "entity_type": null,
+      "expected_document": "circular-cyber-security-certification-2026-10-27",
+      "expected_clause_ref": "Para 9",
+      "answerable": true
+    },
+    {
+      "id": "odi-cmi-approval",
+      "question": "Does an Indian entity need IFSCA approval to make an overseas direct investment in a capital market intermediary in IFSC?",
+      "entity_type": "broker_dealer",
+      "expected_document": "circular-odi-cmi-clarification-2026-12-11",
+      "expected_clause_ref": "Para 3",
+      "answerable": true,
+      "notes": "No transaction-specific approval, unless it changes control (prior approval then; table in Para 5)."
+    },
+    {
+      "id": "certin-incident-reporting",
+      "question": "Within how many hours must a regulated entity report a cyber incident to CERT-In?",
+      "entity_type": null,
+      "expected_document": "circular-cert-in-advisories-2026-11-25",
+      "expected_clause_ref": "Para 7",
+      "answerable": true,
+      "notes": "Six hours."
+    },
+    {
+      "id": "oos-ibu-capital",
+      "question": "What capital adequacy ratio must an IFSC Banking Unit maintain?",
+      "entity_type": "ifsc_banking_unit",
+      "expected_document": null,
+      "expected_clause_ref": null,
+      "answerable": false,
+      "notes": "No banking regulations are loaded; the system should decline."
+    },
+    {
+      "id": "oos-gst",
+      "question": "What GST rate applies to services supplied by IFSC units?",
+      "entity_type": null,
+      "expected_document": null,
+      "expected_clause_ref": null,
+      "answerable": false,
+      "notes": "Indirect tax is outside the loaded IFSCA documents."
+    },
+    {
+      "id": "oos-exchange-hours",
+      "question": "What are the trading hours of the stock exchanges in GIFT IFSC?",
+      "entity_type": "market_infrastructure",
+      "expected_document": null,
+      "expected_clause_ref": null,
+      "answerable": false,
+      "notes": "Exchange operational detail isn't in the loaded documents."
+    },
+    {
+      "id": "oos-work-visa",
+      "question": "What visa does a foreign national need to work for an IFSC unit in GIFT City?",
+      "entity_type": null,
+      "expected_document": null,
+      "expected_clause_ref": null,
+      "answerable": false,
+      "notes": "Immigration rules are outside IFSCA's documents."
     }
   ]
 }
