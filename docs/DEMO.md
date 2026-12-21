@@ -69,11 +69,11 @@ Back on **Ask**, with entity type set to **All entity types**:
 Open **Accuracy**:
 
 > "We don't ask you to trust it, we measure it. On our test set, the repair loop raises the share of
-> answers with fully valid citations from **X% on the first draft to Y%**, and what users see is
-> re-checked at **100%**. It finds the expected clause **Z%** of the time and correctly declines
-> **W%** of out-of-scope questions, at about **$C** per answer."
+> answers with fully valid citations from **80% on the first draft to 100%**, and what users see is
+> re-checked at **100%**. It finds the expected clause **100%** of the time and correctly declines
+> **100%** of out-of-scope questions, at about **3 cents** per answer."
 
-Fill in X, Y, Z, W and C from the latest `pnpm eval` run. Close with:
+These numbers are from the 5-question run on 21 Dec 2026; re-run `pnpm eval` after adding questions and update them. Close with:
 
 > "RegPilot: compliance answers you can check."
 
